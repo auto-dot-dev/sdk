@@ -6,8 +6,8 @@ describe('MCP Server', () => {
     expect(typeof createMcpServer).toBe('function')
   })
 
-  it('defines 15 tools (12 endpoints + auto_docs + config_set/get)', () => {
-    expect(TOOL_DEFINITIONS).toHaveLength(15)
+  it('defines 18 tools (15 endpoints + auto_docs + config_set/get)', () => {
+    expect(TOOL_DEFINITIONS).toHaveLength(18)
   })
 
   it('all tools have name, description, and inputSchema', () => {
@@ -32,6 +32,11 @@ describe('MCP Server', () => {
     expect(names).toContain('auto_open_recalls')
     expect(names).toContain('auto_plate')
     expect(names).toContain('auto_taxes')
+    expect(names).toContain('auto_valuations')
+    expect(names).toContain('auto_incentives')
+    expect(names).toContain('auto_dealers')
+    // SDK and CLI only: a bulk answer can be far larger than a tool result should be
+    expect(names).not.toContain('auto_bulkDecode')
   })
 
   it('auto_build description tells the model about the 207 partial answer', () => {

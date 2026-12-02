@@ -14,8 +14,19 @@ interface RequestParams {
   state?: string
   number?: string
   plate?: string
+  /** A path id, e.g. a dealer id: fills `{id}`, or is appended where the path has none (/dealers → /dealers/{id}). */
+  id?: string
   query?: Record<string, string>
+  /** JSON body of a POST. */
+  body?: unknown
   raw?: boolean
+}
+
+/** The API's error bodies: `{ error: string }`, the auth middleware's `{ error: { message } }`, or the envelope `{ error: { error, code } }`. */
+interface ErrorBody {
+  error?: string | { message?: string; error?: string; code?: string }
+  suggestion?: string
+  upgradeLink?: string
 }
 
 export class AutoDevClient {
@@ -55,21 +66,29 @@ export class AutoDevClient {
 
     const url = this.buildUrl(definition.path, params)
     const apiKey = await this.resolveApiKey()
+    const hasBody = params?.body !== undefined
     const headers = {
       ...createAuthHeaders({ apiKey, org: this.org }),
       Accept: 'application/json',
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
       ...buildAuthHeaders(this.clientType),
     }
 
-    const response = await fetch(url, { method: definition.method, headers })
+    // fetch follows redirects by default and keeps Authorization on a same-origin one: a retired dealer id's 308
+    // (GET /dealers/{id}) answers as the dealer that replaced it.
+    const response = await fetch(url, {
+      method: definition.method,
+      headers,
+      ...(hasBody ? { body: JSON.stringify(params.body) } : {}),
+    })
     const requestId = response.headers.get('x-request-id') ?? ''
 
     if (!response.ok) {
-      const body = await response.json().catch(() => ({ error: response.statusText }))
-      // Most endpoints return { error: string }; the auth middleware returns { error: { message } }
-      const errorBody = body as { error?: string | { message?: string }; suggestion?: string; upgradeLink?: string }
+      const errorBody = (await response.json().catch(() => ({ error: response.statusText }))) as ErrorBody
       const message =
-        typeof errorBody.error === 'string' ? errorBody.error : (errorBody.error?.message ?? response.statusText)
+        typeof errorBody.error === 'string'
+          ? errorBody.error
+          : (errorBody.error?.message ?? errorBody.error?.error ?? response.statusText)
       const code = this.statusToCode(response.status)
       const suggestion = this.getSuggestion(response.status, definition.tier, errorBody.upgradeLink)
       throw new AutoDevError(response.status, code, message, suggestion)
@@ -110,6 +129,10 @@ export class AutoDevClient {
     if (params?.number || params?.plate) {
       path = path.replace('{number}', params.plate ?? params.number!)
     }
+    if (params?.id) {
+      const id = encodeURIComponent(params.id)
+      path = path.includes('{id}') ? path.replace('{id}', id) : `${path}/${id}`
+    }
 
     const url = new URL(path, this.baseUrl)
 
@@ -126,6 +149,8 @@ export class AutoDevClient {
 
   private statusToCode(status: number): AutoDevErrorCode {
     switch (status) {
+      case 400:
+        return 'INVALID_REQUEST'
       case 401:
         return 'UNAUTHORIZED'
       case 402:

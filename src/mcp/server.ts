@@ -61,6 +61,35 @@ const API_TOOLS: McpToolDef[] = [
     plate: z.string().describe('License plate number'),
   }},
 
+  // New APIs. Bulk VIN decode is SDK-only: a POST whose answer can be far larger than a tool result should be.
+  { endpoint: 'valuations', params: {
+    vin: z.string().describe('Vehicle Identification Number'),
+    mileage: z.string().optional().describe('Odometer reading in whole miles (default: newest listing, else typical)'),
+    condition: z.string().optional().describe('Excellent, Clean, Average or Rough (default Clean)'),
+    zip: z.string().optional().describe('5-digit ZIP code to value the car in (default national)'),
+    trim: z.string().optional().describe('Trim, to pick among the styles the VIN matches'),
+    style: z.string().optional().describe('Style name or body, to pick among the styles the VIN matches'),
+    ambiguity: z.string().optional().describe('"true" allows a best-guess style for a VIN that matches several'),
+  }},
+  { endpoint: 'incentives', params: {
+    vin: z.string().optional().describe('Vehicle Identification Number; omit to search by make'),
+    make: z.string().optional().describe('Make, e.g. Toyota; required without a VIN'),
+    model: z.string().optional().describe('Model, e.g. RAV4; without it, every model of the make'),
+    year: z.string().optional().describe('Model year (default: last year, this year and next year)'),
+    zip: z.string().optional().describe('ZIP code the offers apply in (default: the location of the request)'),
+  }},
+  { endpoint: 'dealers', params: {
+    id: z.string().optional().describe('Dealer id, e.g. d_0050e3915c8f3cdf, to read one dealer; omit to search'),
+    name: z.string().optional().describe('Dealer name, or part of it'),
+    domain: z.string().optional().describe('Dealer website domain, e.g. austinsubaru.com'),
+    zip: z.string().optional().describe('US ZIP code'),
+    radius: z.string().optional().describe('Miles around zip; needs zip'),
+    state: z.string().optional().describe('Two-letter state code'),
+    make: z.string().optional().describe('Dealers with at least one current listing of this make'),
+    limit: z.string().optional().describe('Results per page (default 50, up to 200)'),
+    offset: z.string().optional().describe('Results to skip'),
+  }},
+
   // Query params with field mapping
   { endpoint: 'listings', params: {
     make: z.string().optional().describe('Vehicle manufacturer (maps to vehicle.make)'),

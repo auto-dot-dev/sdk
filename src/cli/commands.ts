@@ -88,6 +88,56 @@ const commands: CommandDef[] = [
     },
   },
 
+  // Dealers — an id reads one dealer, filters search
+  { name: 'dealers', description: 'Search dealers, or read one dealer by id',
+    args: [{ name: 'id', desc: 'Dealer id, e.g. d_0050e3915c8f3cdf (optional — omit to search)', optional: true }],
+    extraOptions: [
+      { flags: '--name <name>',     description: 'Dealer name, or part of it' },
+      { flags: '--domain <domain>', description: 'Dealer website domain, e.g. austinsubaru.com' },
+      { flags: '--zip <zip>',       description: 'US ZIP code' },
+      { flags: '--radius <miles>',  description: 'Miles around --zip (needs --zip)' },
+      { flags: '--state <state>',   description: 'Two-letter state code' },
+      { flags: '--make <make>',     description: 'Dealers with a current listing of this make' },
+      { flags: '--limit <limit>',   description: 'Results per page (default 50, up to 200)' },
+      { flags: '--offset <offset>', description: 'Results to skip' },
+    ],
+    queryParams: { name: 'name', domain: 'domain', zip: 'zip', radius: 'radius', state: 'state', make: 'make', limit: 'limit', offset: 'offset' },
+  },
+
+  // Incentives — by VIN, or by make and model
+  { name: 'incentives', description: 'Get current manufacturer incentives by VIN, or by make and model',
+    args: [{ name: 'vin', desc: 'VIN (optional — omit to search by --make)', optional: true }],
+    extraOptions: [
+      { flags: '--make <make>',   description: 'Make, e.g. Toyota (required without a VIN)' },
+      { flags: '--model <model>', description: 'Model, e.g. RAV4' },
+      { flags: '--year <year>',   description: 'Model year' },
+      { flags: '--zip <zip>',     description: 'ZIP code the offers apply in' },
+    ],
+    queryParams: { make: 'make', model: 'model', year: 'year', zip: 'zip' },
+  },
+
+  { name: 'valuations', description: 'Get retail, private-party, trade-in and wholesale values by VIN',
+    extraOptions: [
+      { flags: '--mileage <miles>',       description: 'Odometer reading in whole miles' },
+      { flags: '--condition <condition>', description: 'Excellent, Clean, Average or Rough (default Clean)' },
+      { flags: '--zip <zip>',             description: 'ZIP code to value the car in (default national)' },
+      { flags: '--trim <trim>',           description: 'Trim, to pick among the styles the VIN matches' },
+      { flags: '--style <style>',         description: 'Style, to pick among the styles the VIN matches' },
+      { flags: '--ambiguity',             description: 'Allow a best-guess style for a VIN that matches several' },
+    ],
+    queryParams: { mileage: 'mileage', condition: 'condition', zip: 'zip', trim: 'trim', style: 'style', ambiguity: 'ambiguity' },
+  },
+
+  // POST with a JSON body
+  { name: 'bulk-decode', description: 'Decode many VINs in one call (up to 5,000)',
+    args: [{ name: 'vins', desc: 'VINs, separated by spaces or commas', variadic: true }],
+    bodyArg: 'vins',
+    extraOptions: [
+      { flags: '--ambiguity', description: 'Allow a best-guess style for a VIN that matches several' },
+    ],
+    queryParams: { ambiguity: 'ambiguity' },
+  },
+
   // No-arg command
   { name: 'usage', description: 'Get account usage statistics', args: [] },
 ]
