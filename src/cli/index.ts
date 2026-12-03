@@ -83,6 +83,9 @@ if (process.argv.includes('--mcp')) {
           'openRecalls',
           'plate',
           'taxes',
+          'dealers',
+          'incentives',
+          'valuations',
         ]
         const aliases = getAliases()
         for (const shortcut of order) {
