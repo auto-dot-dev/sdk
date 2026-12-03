@@ -1,11 +1,11 @@
 /**
- * Workers-compatible docs search.
- * Uses bundled DOCS_DATA instead of filesystem access.
- * Same API as search.ts but works everywhere.
+ * Docs search over the bundled DOCS_DATA: no filesystem access, so it runs in Workers too.
+ * `search.ts` re-exports this for the CLI, the local MCP server and the SDK.
  */
 
 import { DOCS_DATA } from './data'
 
+// Map CLI command, SDK method and MCP tool names to doc names
 const ALIASES: Record<string, string> = {
   decode: 'vin-decode',
   photos: 'vehicle-photos',
@@ -20,6 +20,13 @@ const ALIASES: Record<string, string> = {
   'open-recalls': 'open-recalls',
   plate: 'plate-to-vin',
   taxes: 'taxes-fees',
+  values: 'valuations',
+  bulkDecode: 'vin-decode',
+  'bulk-decode': 'vin-decode',
+}
+
+export function getAliases(): Record<string, string> {
+  return ALIASES
 }
 
 export interface DocEntry {
