@@ -11,6 +11,10 @@ export const ENDPOINT_NAMES = [
   'openRecalls',
   'plate',
   'taxes',
+  'dealers',
+  'incentives',
+  'valuations',
+  'bulkDecode',
   'usage',
 ] as const
 
@@ -124,6 +128,44 @@ export const ENDPOINTS: Record<EndpointName, EndpointDefinition> = {
     tier: 'scale',
     description: 'Estimate taxes and fees by VIN and ZIP code',
     vinRequired: true,
+  },
+  // One entry, two routes: GET /dealers (search) and, with an id, GET /dealers/{id}.
+  dealers: {
+    name: 'dealers',
+    method: 'GET',
+    path: '/dealers',
+    tier: 'growth',
+    description:
+      'Search dealers by name, domain, zip (with optional radius in miles), state or make; at least one filter is required. With a dealer id (d_…), read that one dealer: contact details, location, and inventory, price and days-on-market statistics.',
+    vinRequired: false,
+  },
+  // One entry, two routes: GET /incentives/{vin} and, without a VIN, GET /incentives?make=&model=.
+  incentives: {
+    name: 'incentives',
+    method: 'GET',
+    path: '/incentives',
+    tier: 'scale',
+    description:
+      'Get current manufacturer incentives in a ZIP code: cash rebates, dealer cash, special APR financing and other offers, each with a type of apr, cash, dealerCash or other. By VIN, or by make (and optionally model and year). No current offer is a 404.',
+    vinRequired: false,
+  },
+  valuations: {
+    name: 'valuations',
+    method: 'GET',
+    path: '/values/{vin}',
+    tier: 'growth',
+    description:
+      'Get current used-vehicle values for a VIN in USD: retail, privateParty, tradeIn and wholesale, at the mileage, condition (Excellent, Clean, Average or Rough; default Clean) and ZIP code the answer states. A VIN that matches several styles answers prices null and a styles list, each with its own values; trim, style or ambiguity=true picks one.',
+    vinRequired: true,
+  },
+  bulkDecode: {
+    name: 'bulkDecode',
+    method: 'POST',
+    path: '/vin/bulk',
+    tier: 'scale',
+    description:
+      'Decode up to 5,000 VINs in one call. One item per VIN in the order sent, each with its own statusCode, plus a bulk summary (requested, answered, failed, byStatus, retry).',
+    vinRequired: false,
   },
   usage: {
     name: 'usage',

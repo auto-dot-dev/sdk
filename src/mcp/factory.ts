@@ -15,7 +15,7 @@ export interface McpToolDef {
 
 export type McpErrorResult = { content: { type: 'text'; text: string }[] }
 
-const POSITIONAL_PARAMS = new Set(['vin', 'state', 'plate'])
+const POSITIONAL_PARAMS = new Set(['vin', 'state', 'plate', 'id'])
 
 export function registerApiTool(server: McpServer, client: AutoDevClient, def: McpToolDef): void {
   const name = def.name ?? `auto_${def.endpoint}`

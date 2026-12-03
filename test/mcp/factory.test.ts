@@ -189,3 +189,31 @@ describe('toToolDefinitions', () => {
     expect(result[0].inputSchema.required).toEqual([])
   })
 })
+
+describe('registerApiTool: dealers', () => {
+  const def: McpToolDef = {
+    endpoint: 'dealers',
+    params: { id: z.string().optional(), zip: z.string().optional(), radius: z.string().optional() },
+  }
+
+  it('passes an id as the path id, not as a query param', async () => {
+    const server = createMockServer()
+    const client = createMockClient()
+    registerApiTool(server as any, client as any, def)
+
+    await server.tools[0]!.handler({ id: 'd_0050e3915c8f3cdf' })
+
+    expect(server.tools[0]!.name).toBe('auto_dealers')
+    expect(client.request).toHaveBeenCalledWith('dealers', { id: 'd_0050e3915c8f3cdf', query: {} })
+  })
+
+  it('passes search filters as query params', async () => {
+    const server = createMockServer()
+    const client = createMockClient()
+    registerApiTool(server as any, client as any, def)
+
+    await server.tools[0]!.handler({ zip: '78757', radius: '25' })
+
+    expect(client.request).toHaveBeenCalledWith('dealers', { query: { zip: '78757', radius: '25' } })
+  })
+})

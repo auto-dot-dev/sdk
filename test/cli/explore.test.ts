@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { getExploreOutput, getEndpointDetail } from '../../src/cli/explore'
 
 describe('Explore Command', () => {
-  it('getExploreOutput returns all 13 endpoints', () => {
+  it('getExploreOutput returns all 17 endpoints', () => {
     const output = getExploreOutput()
-    expect(output).toHaveLength(13)
+    expect(output).toHaveLength(17)
   })
 
   it('each entry has name, tier, description, path', () => {

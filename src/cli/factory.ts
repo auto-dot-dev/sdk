@@ -11,6 +11,8 @@ export interface ArgDef {
   name: string
   desc: string
   optional?: boolean
+  /** Takes every remaining argument, as a list. */
+  variadic?: boolean
 }
 
 export interface OptionDef {
@@ -27,6 +29,8 @@ export interface CommandDef {
   endpointKey?: string
   extraOptions?: OptionDef[]
   queryParams?: QueryParamMap
+  /** The positional argument sent as the JSON body, under its own name (a POST). */
+  bodyArg?: string
 }
 
 const DEFAULT_ARGS: ArgDef[] = [{ name: 'vin', desc: 'Vehicle Identification Number' }]
@@ -45,7 +49,8 @@ export function makeCommand(def: CommandDef): Command {
 
   // Register positional arguments
   for (const arg of args) {
-    const bracket = arg.optional ? `[${arg.name}]` : `<${arg.name}>`
+    const name = arg.variadic ? `${arg.name}...` : arg.name
+    const bracket = arg.optional ? `[${name}]` : `<${name}>`
     cmd.argument(bracket, arg.desc)
   }
 
@@ -63,7 +68,7 @@ export function makeCommand(def: CommandDef): Command {
   cmd.action(async (...actionArgs: unknown[]) => {
     // Commander passes: positional args, options object, Command instance
     const options = actionArgs[actionArgs.length - 2] as Record<string, string>
-    const positionalArgs = actionArgs.slice(0, args.length) as (string | undefined)[]
+    const positionalArgs = actionArgs.slice(0, args.length) as (string | string[] | undefined)[]
 
     const suppress = shouldSuppressSpinner(options)
     const spinner = suppress ? { stop() {} } : createSpinner()
@@ -80,9 +85,10 @@ export function makeCommand(def: CommandDef): Command {
       const params: Record<string, unknown> = {}
       for (let i = 0; i < args.length; i++) {
         const argVal = positionalArgs[i]
-        if (argVal !== undefined) {
-          params[args[i]!.name] = argVal
-        }
+        if (argVal === undefined) continue
+        const argName = args[i]!.name
+        if (argName === def.bodyArg) params.body = { [argName]: argVal }
+        else params[argName] = argVal
       }
 
       // Build query from queryParams mapping
@@ -91,7 +97,8 @@ export function makeCommand(def: CommandDef): Command {
         for (const [optKey, paramKey] of Object.entries(def.queryParams)) {
           const val = options[optKey]
           if (val !== undefined) {
-            query[paramKey] = val
+            // A flag with no value (--ambiguity) arrives as the boolean true
+            query[paramKey] = String(val)
           }
         }
         if (Object.keys(query).length > 0) {

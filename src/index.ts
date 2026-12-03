@@ -22,6 +22,32 @@ export type {
   MissingField,
 } from './core/types.build'
 export { isPartialBuild } from './core/types.build'
+export type { BulkDecodeOptions, BulkItem, BulkItemError, BulkResponse, BulkSummary } from './core/types.bulk'
+export { isBulkItemOk } from './core/types.bulk'
+export type {
+  Dealer,
+  DealerResponse,
+  DealerSearchFilters,
+  DealerSearchResponse,
+  DealerSearchResult,
+} from './core/types.dealers'
+export type {
+  Incentive,
+  IncentiveType,
+  IncentivesFilters,
+  IncentivesOptions,
+  IncentivesResponse,
+  IncentivesVehicle,
+} from './core/types.incentives'
+export type {
+  ValuationCondition,
+  ValuationOptions,
+  ValuationPrices,
+  ValuationStyle,
+  ValuationVehicle,
+  ValuationsResponse,
+} from './core/types.valuations'
+export { isAmbiguousValuation } from './core/types.valuations'
 export type { AutoDevErrorCode } from './errors'
 export { AutoDevError } from './errors'
 export { AutoDev } from './sdk/index'

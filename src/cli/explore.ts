@@ -17,7 +17,7 @@ export interface EndpointDetail extends ExploreEntry {
 
 export interface ParameterDetail {
   name: string
-  in: 'path' | 'query'
+  in: 'path' | 'query' | 'body'
   required: boolean
   type: string
   description: string
@@ -263,6 +263,145 @@ const PARAM_DETAILS: Record<string, ParameterDetail[]> = {
     },
     { name: 'months', in: 'query', required: false, type: 'integer', description: 'Loan term in months (default 72)' },
   ],
+  dealers: [
+    {
+      name: 'id',
+      in: 'path',
+      required: false,
+      type: 'string',
+      description: 'Dealer id (d_…) to read one dealer; omit to search',
+    },
+    { name: 'name', in: 'query', required: false, type: 'string', description: 'Dealer name, or part of it' },
+    {
+      name: 'domain',
+      in: 'query',
+      required: false,
+      type: 'string',
+      description: 'Dealer website domain, e.g. austinsubaru.com',
+    },
+    { name: 'zip', in: 'query', required: false, type: 'string', description: 'US ZIP code' },
+    { name: 'radius', in: 'query', required: false, type: 'number', description: 'Miles around zip; needs zip' },
+    { name: 'state', in: 'query', required: false, type: 'string', description: 'Two-letter state code' },
+    {
+      name: 'make',
+      in: 'query',
+      required: false,
+      type: 'string',
+      description: 'Dealers with at least one current listing of this make',
+    },
+    {
+      name: 'limit',
+      in: 'query',
+      required: false,
+      type: 'integer',
+      description: 'Results per page (default 50, up to 200)',
+    },
+    { name: 'offset', in: 'query', required: false, type: 'integer', description: 'Results to skip' },
+  ],
+  incentives: [
+    {
+      name: 'vin',
+      in: 'path',
+      required: false,
+      type: 'string',
+      description: '17-character VIN; omit to search by make',
+    },
+    {
+      name: 'make',
+      in: 'query',
+      required: false,
+      type: 'string',
+      description: 'Make, e.g. Toyota; required without a VIN',
+    },
+    {
+      name: 'model',
+      in: 'query',
+      required: false,
+      type: 'string',
+      description: 'Model, e.g. RAV4; without it, every model of the make',
+    },
+    {
+      name: 'year',
+      in: 'query',
+      required: false,
+      type: 'integer',
+      description: 'Model year (default: last year, this year and next year)',
+    },
+    {
+      name: 'zip',
+      in: 'query',
+      required: false,
+      type: 'string',
+      description: 'ZIP code the offers apply in (default: the location of the request)',
+    },
+  ],
+  valuations: [
+    {
+      name: 'vin',
+      in: 'path',
+      required: true,
+      type: 'string',
+      description: '17-character Vehicle Identification Number',
+    },
+    {
+      name: 'mileage',
+      in: 'query',
+      required: false,
+      type: 'integer',
+      description: 'Odometer reading in whole miles (default: newest listing, else typical)',
+    },
+    {
+      name: 'condition',
+      in: 'query',
+      required: false,
+      type: 'string',
+      description: 'Excellent, Clean, Average or Rough (default Clean)',
+    },
+    {
+      name: 'zip',
+      in: 'query',
+      required: false,
+      type: 'string',
+      description: 'ZIP code to value the car in (default national)',
+    },
+    {
+      name: 'trim',
+      in: 'query',
+      required: false,
+      type: 'string',
+      description: 'Trim, to pick among the styles the VIN matches',
+    },
+    {
+      name: 'style',
+      in: 'query',
+      required: false,
+      type: 'string',
+      description: 'Style name or body, to pick among the styles the VIN matches',
+    },
+    {
+      name: 'ambiguity',
+      in: 'query',
+      required: false,
+      type: 'boolean',
+      description: 'true allows a best-guess style for a VIN that matches several',
+    },
+  ],
+  bulkDecode: [
+    {
+      name: 'vins',
+      in: 'body',
+      required: true,
+      type: 'string[]',
+      description: 'The VINs to decode, up to 5,000: a list, or one string split on commas, spaces or new lines',
+    },
+    {
+      name: 'ambiguity',
+      in: 'query',
+      required: false,
+      type: 'boolean',
+      description: 'true allows a best-guess style for a VIN that matches several',
+    },
+  ],
   usage: [],
 }
 
@@ -324,7 +463,7 @@ export function buildExploreCommand(): Command {
             for (const p of detail.parameters) {
               const req = p.required ? accent('(required)') : hint('(optional)')
               const mapping = p.apiParam ? `  ${dim('->')}  ${value(p.apiParam)}` : ''
-              const loc = p.in === 'path' ? ` ${dim('[path]')}` : ''
+              const loc = p.in === 'query' ? '' : ` ${dim(`[${p.in}]`)}`
               console.log(`    ${label(p.name)}${loc} ${req} ${dim('—')} ${dim(p.description)}${mapping}`)
             }
           }

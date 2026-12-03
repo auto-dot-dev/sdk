@@ -19,7 +19,7 @@ describe('AutoDev', () => {
     auto = new AutoDev({ apiKey: 'ad_sk_test123' })
   })
 
-  it('exposes all 13 methods', () => {
+  it('exposes all 18 methods', () => {
     expect(typeof auto.decode).toBe('function')
     expect(typeof auto.photos).toBe('function')
     expect(typeof auto.listings).toBe('function')
@@ -33,6 +33,11 @@ describe('AutoDev', () => {
     expect(typeof auto.plate).toBe('function')
     expect(typeof auto.taxes).toBe('function')
     expect(typeof auto.usage).toBe('function')
+    expect(typeof auto.dealers).toBe('function')
+    expect(typeof auto.dealer).toBe('function')
+    expect(typeof auto.incentives).toBe('function')
+    expect(typeof auto.valuations).toBe('function')
+    expect(typeof auto.bulkDecode).toBe('function')
   })
 
   it('decode calls client.request with correct params', async () => {
