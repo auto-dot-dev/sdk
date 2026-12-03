@@ -116,7 +116,7 @@ const commands: CommandDef[] = [
     queryParams: { make: 'make', model: 'model', year: 'year', zip: 'zip' },
   },
 
-  { name: 'valuations', description: 'Get retail, private-party, trade-in and wholesale values by VIN',
+  { name: 'values', endpointKey: 'valuations', description: 'Get retail, private-party, trade-in and wholesale values by VIN',
     extraOptions: [
       { flags: '--mileage <miles>',       description: 'Odometer reading in whole miles' },
       { flags: '--condition <condition>', description: 'Excellent, Clean, Average or Rough (default Clean)' },

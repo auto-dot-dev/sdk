@@ -45,7 +45,7 @@ auto apr <vin> --year 2024 --make Honda --model Accord --zip 90210 --credit-scor
 auto tco <vin> --zip 90210          # total cost of ownership
 auto taxes <vin> --price 35000 --zip 90210
 auto plate <state> <plate>          # license plate to VIN
-auto valuations <vin> --mileage 85000 --condition average --zip 90210
+auto values <vin> --mileage 85000 --condition average --zip 90210
 auto dealers --zip 78757 --radius 25 --make Subaru   # search dealers
 auto dealers <id>                   # one dealer
 auto incentives <vin> --zip 90210   # incentives on a vehicle

@@ -42,8 +42,8 @@ describe('CLI API Commands', () => {
     expect(incentives.options.map((o) => o.long)).toEqual(expect.arrayContaining(['--make', '--model', '--zip']))
   })
 
-  it('valuations command has the valuation options', () => {
-    const valuations = buildApiCommands().find((c) => c.name() === 'valuations')!
+  it('values command has the valuation options', () => {
+    const valuations = buildApiCommands().find((c) => c.name() === 'values')!
     expect(valuations.registeredArguments[0]?.required).toBe(true)
     expect(valuations.options.map((o) => o.long)).toEqual(
       expect.arrayContaining(['--mileage', '--condition', '--zip', '--trim', '--style', '--ambiguity']),
