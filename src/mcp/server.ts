@@ -62,7 +62,7 @@ const API_TOOLS: McpToolDef[] = [
   }},
 
   // New APIs. Bulk VIN decode is SDK-only: a POST whose answer can be far larger than a tool result should be.
-  { endpoint: 'valuations', params: {
+  { endpoint: 'valuations', name: 'auto_values', params: {
     vin: z.string().describe('Vehicle Identification Number'),
     mileage: z.string().optional().describe('Odometer reading in whole miles (default: newest listing, else typical)'),
     condition: z.string().optional().describe('Excellent, Clean, Average or Rough (default Clean)'),

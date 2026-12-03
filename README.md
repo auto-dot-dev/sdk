@@ -180,7 +180,7 @@ Requires VS Code 1.99+ with Copilot Agent mode.
 | `auto_payments`     | Payment calculations                    | Growth |
 | `auto_apr`          | Interest rates                          | Growth |
 | `auto_tco`          | Total cost of ownership                 | Growth |
-| `auto_valuations`   | Retail, private-party, trade-in values  | Growth |
+| `auto_values`       | Retail, private-party, trade-in values  | Growth |
 | `auto_dealers`      | Search dealers, or read one by id       | Growth |
 | `auto_open_recalls` | Open/unresolved recalls                 | Scale  |
 | `auto_plate`        | License plate to VIN                    | Scale  |

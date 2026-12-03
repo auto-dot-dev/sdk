@@ -32,7 +32,7 @@ describe('MCP Server', () => {
     expect(names).toContain('auto_open_recalls')
     expect(names).toContain('auto_plate')
     expect(names).toContain('auto_taxes')
-    expect(names).toContain('auto_valuations')
+    expect(names).toContain('auto_values')
     expect(names).toContain('auto_incentives')
     expect(names).toContain('auto_dealers')
     // SDK and CLI only: a bulk answer can be far larger than a tool result should be
