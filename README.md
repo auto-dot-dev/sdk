@@ -109,10 +109,7 @@ npx @auto.dev/sdk mcp install
 
 #### Claude Desktop
 
-**Remote:** Settings → Connectors → Add Custom Connector
-
-- **Name:** `auto-dev`
-- **URL:** `https://mcp.auto.dev/mcp`
+**Remote:** open **Plugins**, search for **Auto.dev**, select it, then select **Add** and sign in.
 
 **Stdio:** `npx @auto.dev/sdk mcp install` (auto-configures `claude_desktop_config.json`). Restart Claude Desktop.
 
