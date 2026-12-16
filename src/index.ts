@@ -3,8 +3,13 @@ export type {
   AprOptions,
   AutoDevClientOptions,
   AutoDevResponse,
+  BuildOptions,
+  DecodeOptions,
   ListingsFilters,
+  OpenRecallsOptions,
   PaymentOptions,
+  RecallsOptions,
+  SpecsOptions,
   TaxOptions,
   TcoOptions,
 } from './core/types'
@@ -14,12 +19,16 @@ export type {
   BuildCatalogColor,
   BuildCatalogOption,
   BuildCatalogStyle,
+  BuildLists,
+  BuildListsResult,
   BuildMissReason,
   BuildPartialResponse,
   BuildResponse,
   BuildResult,
   BuildVehicle,
   MissingField,
+  PartialBuild,
+  PartialBuildLists,
 } from './core/types.build'
 export { isPartialBuild } from './core/types.build'
 export type { BulkDecodeOptions, BulkItem, BulkItemError, BulkResponse, BulkSummary } from './core/types.bulk'

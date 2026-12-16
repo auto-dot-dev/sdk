@@ -1,7 +1,6 @@
 /**
- * GET /dealers and GET /dealers/{id}. The OpenAPI spec at api.auto.dev/openapi leaves both out, so `pnpm generate`
- * has nothing to emit. Hand-maintained from apis lib/openapi-public (searchDealers, getDealer and the Dealer*
- * component schemas) until the spec publishes them.
+ * GET /dealers and GET /dealers/{id}. Hand-maintained from apis lib/openapi-public (searchDealers, getDealer and the
+ * Dealer* component schemas): written before the spec at api.auto.dev/openapi had them, and kept for their public names.
  */
 
 /** Filters for `dealers()`. At least one of name, domain, zip, state or make is required (400 MISSING_FILTER). */

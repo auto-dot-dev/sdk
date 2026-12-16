@@ -1,7 +1,7 @@
 /**
- * GET /values/{vin}, the Valuations API (the same answer as GET /price/{vin}). The OpenAPI spec at
- * api.auto.dev/openapi leaves it out, so `pnpm generate` has nothing to emit. Hand-maintained from apis
- * lib/openapi-public (getVehiclePrice and the Price* component schemas) until the spec publishes it.
+ * GET /values/{vin}, the Valuations API (the same answer as GET /price/{vin}). Hand-maintained from apis
+ * lib/openapi-public (getVehiclePrice and the Price* component schemas): written before the spec at
+ * api.auto.dev/openapi had it, and kept for its public names.
  */
 
 /** A car's condition, best first. The API reads it in any case. */

@@ -36,12 +36,14 @@ Get a free key at [auto.dev/pricing](https://auto.dev/pricing).
 auto decode <vin>                   # VIN decode
 auto photos <vin>                   # vehicle photos
 auto listings --make Toyota --year 2024 --price 10000-40000 --state CA
+auto listings --zip 78757 --distance 25 --used true --fuel Hybrid,Electric --sort price.asc
+auto listings --dealer-id <id>      # one dealer's cars, the id from `auto dealers`
 auto specs <vin>                    # detailed specifications
-auto build <vin>                    # OEM build data
+auto build <vin> --include-standard # OEM build data, with standard equipment
 auto recalls <vin>                  # safety recalls
 auto open-recalls <vin>             # unresolved recalls
-auto payments <vin> --price 35000 --zip 90210 --down-payment 5000
-auto apr <vin> --year 2024 --make Honda --model Accord --zip 90210 --credit-score 750
+auto payments <vin> --price 35000 --zip 90210 --down-payment 5000 --loan-term 60
+auto apr <vin> --zip 90210 --credit-score 750
 auto tco <vin> --zip 90210          # total cost of ownership
 auto taxes <vin> --price 35000 --zip 90210
 auto plate <state> <plate>          # license plate to VIN
@@ -55,6 +57,8 @@ auto usage                          # account usage stats
 auto docs [query]                   # search bundled API docs
 auto explore [endpoint]             # browse params and mappings
 ```
+
+`auto <endpoint> --help` lists every flag; `auto explore <endpoint>` shows the API parameter each one maps to.
 
 All commands support `--json`, `--yaml`, `--raw`, and `--api-key <key>` flags. Use `npx @auto.dev/sdk` in place of `auto` if not installed globally.
 
@@ -208,6 +212,7 @@ const listings = await auto.listings({
   'vehicle.make': 'Toyota',
   'vehicle.year': '2024',
   'retailListing.price': '10000-40000',
+  'vehicle.exteriorColor': ['white', 'black'], // a list, or one string: 'white,black'
 })
 
 // Payment calculation
@@ -229,6 +234,7 @@ const { data: values } = await auto.valuations('1FMCU0G60LUA05025', { mileage: 8
 // Dealers: search, then read one
 const { data: found } = await auto.dealers({ zip: '78757', radius: 25, make: 'Subaru' })
 const { data: dealer } = await auto.dealer(found.data[0].id)
+const cars = await auto.listings({ dealerId: dealer.id })
 
 // Incentives: by VIN, or by make and model
 const offers = await auto.incentives('3C4NJDCN8RT152187', { zip: '90210' })
@@ -254,26 +260,26 @@ All methods return:
 
 ### SDK Methods
 
-| Method                                                    | Tier   | Description                                                                                                                                       |
-| --------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `decode(vin)`                                             | Free   | Decode VIN — make, model, year, trim                                                                                                              |
-| `photos(vin)`                                             | Free   | Vehicle photos                                                                                                                                    |
-| `listings(filters?)`                                      | Free   | Search listings with filters                                                                                                                      |
-| `specs(vin)`                                              | Growth | Detailed vehicle specifications                                                                                                                   |
-| `build(vin)`                                              | Growth | OEM build and trim data; a 207 partial answer (`build: null`, `vehicle`, `catalog`, `reason`) when no record builds the VIN, see `isPartialBuild` |
-| `recalls(vin)`                                            | Growth | Safety recalls                                                                                                                                    |
-| `payments(vin, opts?)`                                    | Growth | Monthly payment calculations                                                                                                                      |
-| `apr(vin, opts?)`                                         | Growth | Interest rates by credit profile                                                                                                                  |
-| `tco(vin, opts?)`                                         | Growth | Total cost of ownership                                                                                                                           |
-| `valuations(vin, opts?)`                                  | Growth | Retail, private-party, trade-in and wholesale values; `prices: null` and `styles` when the VIN matches several styles, see `isAmbiguousValuation` |
-| `dealers(filters)`                                        | Growth | Search dealers by name, domain, zip and radius, state or make                                                                                     |
-| `dealer(id)`                                              | Growth | One dealer: contact details, location and inventory statistics                                                                                    |
-| `openRecalls(vin)`                                        | Scale  | Open/unresolved recalls                                                                                                                           |
-| `plate(state, plate)`                                     | Scale  | License plate to VIN                                                                                                                              |
-| `taxes(vin, opts?)`                                       | Scale  | Taxes and fees                                                                                                                                    |
-| `incentives(vin, opts?)` / `incentives({ make, model? })` | Scale  | Current rebates, dealer cash and APR offers                                                                                                       |
-| `bulkDecode(vins, opts?)`                                 | Scale  | Decode up to 5,000 VINs in one call (SDK and CLI only; not an MCP tool)                                                                           |
-| `usage()`                                                 | —      | Account usage statistics                                                                                                                          |
+| Method                                                    | Tier   | Description                                                                                                                                                                        |
+| --------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `decode(vin, opts?)`                                      | Free   | Decode VIN — make, model, year, trim                                                                                                                                               |
+| `photos(vin)`                                             | Free   | Vehicle photos                                                                                                                                                                     |
+| `listings(filters?)`                                      | Free   | Search listings with filters                                                                                                                                                       |
+| `specs(vin, opts?)`                                       | Growth | Detailed vehicle specifications                                                                                                                                                    |
+| `build(vin, opts?)`                                       | Growth | OEM build and trim data; a 207 partial answer (`vehicle`, `catalog`, `reason`, and `build` with only what is certain, or null) when no record builds the VIN, see `isPartialBuild` |
+| `recalls(vin, opts?)`                                     | Growth | Safety recalls                                                                                                                                                                     |
+| `payments(vin, opts?)`                                    | Growth | Monthly payment calculations                                                                                                                                                       |
+| `apr(vin, opts?)`                                         | Growth | Interest rates by credit profile                                                                                                                                                   |
+| `tco(vin, opts?)`                                         | Growth | Total cost of ownership                                                                                                                                                            |
+| `valuations(vin, opts?)`                                  | Growth | Retail, private-party, trade-in and wholesale values; `prices: null` and `styles` when the VIN matches several styles, see `isAmbiguousValuation`                                  |
+| `dealers(filters)`                                        | Growth | Search dealers by name, domain, zip and radius, state or make                                                                                                                      |
+| `dealer(id)`                                              | Growth | One dealer: contact details, location and inventory statistics                                                                                                                     |
+| `openRecalls(vin, opts?)`                                 | Scale  | Open/unresolved recalls                                                                                                                                                            |
+| `plate(state, plate)`                                     | Scale  | License plate to VIN                                                                                                                                                               |
+| `taxes(vin, opts?)`                                       | Scale  | Taxes and fees                                                                                                                                                                     |
+| `incentives(vin, opts?)` / `incentives({ make, model? })` | Scale  | Current rebates, dealer cash and APR offers                                                                                                                                        |
+| `bulkDecode(vins, opts?)`                                 | Scale  | Decode up to 5,000 VINs in one call (SDK and CLI only; not an MCP tool)                                                                                                            |
+| `usage()`                                                 | —      | Account usage statistics                                                                                                                                                           |
 
 ### Subpath Exports
 

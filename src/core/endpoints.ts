@@ -29,6 +29,8 @@ export interface EndpointDefinition {
   tier: Tier
   description: string
   vinRequired: boolean
+  /** Query params the API turns on by their presence, whatever the value: sent only when on. */
+  presenceParams?: string[]
 }
 
 export const ENDPOINTS: Record<EndpointName, EndpointDefinition> = {
@@ -53,7 +55,8 @@ export const ENDPOINTS: Record<EndpointName, EndpointDefinition> = {
     method: 'GET',
     path: '/listings',
     tier: 'starter',
-    description: 'Search vehicle listings with filters (make, model, year, zip, price, mileage)',
+    description:
+      'Search vehicle listings with filters (make, model, year, price, mileage, ZIP code and distance, state, dealer, used or new, type, fuel, engine, color, history)',
     vinRequired: false,
   },
   specs: {
@@ -70,8 +73,9 @@ export const ENDPOINTS: Record<EndpointName, EndpointDefinition> = {
     path: '/build/{vin}',
     tier: 'growth',
     description:
-      'Get OEM build and trim data by VIN. A 207 answers with build null plus vehicle, catalog (what the style ships with) and reason when no record builds the VIN; a 200 may list missing[] fields.',
+      'Get OEM build and trim data by VIN. When no record builds the VIN, a 207 answers with vehicle, catalog (what the style ships with), reason, and build holding only what is certain for the VIN, or null. Either may list missing[] fields.',
     vinRequired: true,
+    presenceParams: ['array'],
   },
   recalls: {
     name: 'recalls',

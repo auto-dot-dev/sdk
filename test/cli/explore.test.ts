@@ -80,8 +80,8 @@ describe('Explore Command', () => {
     expect(paramNames).toContain('fromZip')
   })
 
-  it('taxes params include all 7 query params', () => {
+  it('taxes params include all 8 query params', () => {
     const detail = getEndpointDetail('taxes')!
-    expect(detail.parameters.filter((p) => p.in === 'query')).toHaveLength(7)
+    expect(detail.parameters.filter((p) => p.in === 'query')).toHaveLength(8)
   })
 })

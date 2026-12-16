@@ -15,7 +15,10 @@ export interface McpToolDef {
 
 export type McpErrorResult = { content: { type: 'text'; text: string }[] }
 
-const POSITIONAL_PARAMS = new Set(['vin', 'state', 'plate', 'id'])
+const POSITIONAL_PARAMS = new Set(['vin', 'plate', 'id'])
+
+/** `state` is in the path of /plate only; on listings and dealers it is a filter. */
+const isPositional = (key: string, path: string) => POSITIONAL_PARAMS.has(key) || path.includes(`{${key}}`)
 
 export function registerApiTool(server: McpServer, client: AutoDevClient, def: McpToolDef): void {
   const name = def.name ?? `auto_${def.endpoint}`
@@ -37,7 +40,7 @@ export function registerApiTool(server: McpServer, client: AutoDevClient, def: M
 
         for (const [key, val] of Object.entries(args as Record<string, string | undefined>)) {
           if (val === undefined) continue
-          if (POSITIONAL_PARAMS.has(key)) {
+          if (isPositional(key, definition.path)) {
             positional[key] = val
           } else if (def.queryMap?.[key]) {
             query[def.queryMap[key]] = val

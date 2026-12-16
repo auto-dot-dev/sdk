@@ -1,11 +1,12 @@
 # @auto.dev/sdk
 
-SDK, MCP server and CLI over the auto.dev API. One client (`src/core/client.ts`), one endpoint table (`src/core/endpoints.ts`) that the SDK, the MCP tools and the CLI all read; an endpoint's `description` is the MCP tool description and the CLI help line.
+SDK, MCP server and CLI over the auto.dev API. One client (`src/core/client.ts`), one endpoint table (`src/core/endpoints.ts`) that the SDK, the MCP tools and the CLI all read; an endpoint's `description` is the MCP tool description and the CLI help line. One input table (`src/core/inputs.ts`) makes the CLI flags, the MCP inputs and `auto explore`; `test/cli/inputs.test.ts` holds it to the generated types.
 
 ## Types
 
 - `src/core/types.generated.ts` is written by `pnpm generate` from `https://api.auto.dev/openapi`. Never edit it; change the converter in `scripts/openapi-to-ts.ts`.
-- That spec documents one 200 per route. Anything the API answers besides that (the `/build` 207, `missing[]`) is hand-kept in `src/core/types.build.ts`, against the published contract in the docs.auto.dev repo, `src/v2.openapi.json`.
+- `src/core/types.build.ts` is by hand: the public names and shapes of `/build`'s 200 and 207, built on the generated types.
+- The option types callers use are in `src/core/types.ts`. When the spec narrows or renames one, keep accepting the old form there.
 
 ## Checks and release
 

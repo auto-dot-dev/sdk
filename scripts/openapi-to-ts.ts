@@ -12,13 +12,13 @@ export interface OpenApiParameter {
 }
 
 export interface OpenApiOperation {
-  parameters?: OpenApiParameter[]
+  parameters?: (OpenApiParameter | { $ref: string })[]
   responses?: Record<string, { content?: Record<string, { schema: JsonSchema }> }>
 }
 
 export interface OpenApiSpec {
   paths: Record<string, Record<string, OpenApiOperation>>
-  components?: { schemas?: Record<string, JsonSchema> }
+  components?: { schemas?: Record<string, JsonSchema>; parameters?: Record<string, OpenApiParameter> }
 }
 
 export type JsonSchema = {
@@ -32,6 +32,8 @@ export type JsonSchema = {
   const?: unknown
   anyOf?: JsonSchema[]
   oneOf?: JsonSchema[]
+  allOf?: JsonSchema[]
+  nullable?: boolean
   not?: JsonSchema
   description?: string
 }
@@ -53,7 +55,7 @@ export function renderSpec(spec: OpenApiSpec): string {
 
   for (const [path, methods] of Object.entries(spec.paths)) {
     for (const [method, operation] of Object.entries(methods)) {
-      output += renderParams(path, method, operation)
+      output += renderParams(path, method, operation, spec.components?.parameters)
     }
   }
 
@@ -77,24 +79,56 @@ export function renderComponent(name: string, schema: JsonSchema): string {
 }
 
 /** `/listings` GET with query params → `ListingsParams`; operations without query params emit nothing. */
-export function renderParams(path: string, method: string, operation: OpenApiOperation): string {
-  const params = operation.parameters?.filter((p) => p.in === 'query') ?? []
+export function renderParams(
+  path: string,
+  method: string,
+  operation: OpenApiOperation,
+  shared: Record<string, OpenApiParameter> = {},
+): string {
+  const params = (operation.parameters ?? [])
+    .map((p) => ('$ref' in p ? resolveParam(p.$ref, shared) : p))
+    .filter((p) => p.in === 'query')
   if (params.length === 0) return ''
 
   let out = `/** ${method.toUpperCase()} ${path} query parameters */\n`
   out += `export interface ${toPascalCase(path)}Params {\n`
   for (const param of params) {
     out += jsDoc(param.description, INDENT)
-    out += `${INDENT}${propertyKey(param.name)}${param.required ? '' : '?'}: ${schemaToTs(param.schema ?? {}, INDENT)}\n`
+    out += `${INDENT}${propertyKey(param.name)}${param.required ? '' : '?'}: ${queryParamToTs(param.schema ?? {})}\n`
   }
   return out + '}\n\n'
 }
 
+function resolveParam(ref: string, shared: Record<string, OpenApiParameter>): OpenApiParameter {
+  const param = shared[refName(ref)]
+  if (!param) throw new Error(`Unresolved parameter: ${ref}`)
+  return param
+}
+
+/** What a caller may pass, before it becomes a query string: a comma list also as one string, 'true'/'false' also as a boolean. */
+function queryParamToTs(schema: JsonSchema): string {
+  const type = schemaToTs(schema, INDENT)
+  if (schema.type === 'array') return `string | ${type}`
+  if (schema.enum?.length === 2 && schema.enum.includes('true') && schema.enum.includes('false')) {
+    return `boolean | ${type}`
+  }
+  return type
+}
+
 export function schemaToTs(schema: JsonSchema, indent: string): string {
+  const type = nonNullToTs(schema, indent)
+  return schema.nullable && !schema.enum?.includes(null) ? `${type} | null` : type
+}
+
+function nonNullToTs(schema: JsonSchema, indent: string): string {
   if (schema.$ref) return refName(schema.$ref)
   if (schema.not) return 'never'
   if (schema.const !== undefined) return literal(schema.const)
   if (schema.enum) return schema.enum.map(literal).join(' | ')
+  if (schema.allOf) {
+    const arms = schema.allOf.map((arm) => schemaToTs(arm, indent))
+    return arms.length === 1 ? arms[0]! : arms.map((arm) => (arm.includes(' | ') ? `(${arm})` : arm)).join(' & ')
+  }
   const variants = schema.anyOf ?? schema.oneOf
   if (variants) return variants.map((v) => schemaToTs(v, indent)).join(' | ')
   if (Array.isArray(schema.type)) return schema.type.map(scalarToTs).join(' | ')

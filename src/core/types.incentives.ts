@@ -1,7 +1,7 @@
 /**
- * GET /incentives/{vin} and GET /incentives?make=&model=. The OpenAPI spec at api.auto.dev/openapi leaves both out,
- * so `pnpm generate` has nothing to emit. Hand-maintained from apis lib/openapi-public (getVehicleIncentives,
- * searchIncentives and the Incentive* component schemas) until the spec publishes them.
+ * GET /incentives/{vin} and GET /incentives?make=&model=. Hand-maintained from apis lib/openapi-public
+ * (getVehicleIncentives, searchIncentives and the Incentive* component schemas): written before the spec at
+ * api.auto.dev/openapi had them, and kept for their public names.
  */
 
 /** Options for `incentives(vin, options)`. */

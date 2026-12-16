@@ -3,18 +3,23 @@ import type {
   AprOptions,
   AutoDevClientOptions,
   AutoDevResponse,
+  BuildOptions,
+  DecodeOptions,
   ListingsFilters,
+  OpenRecallsOptions,
   PaymentOptions,
+  RecallsOptions,
+  SpecsOptions,
   TaxOptions,
   TcoOptions,
 } from '../core/types'
-import type { BuildResult } from '../core/types.build'
+import type { BuildListsResult, BuildResult } from '../core/types.build'
 import type { BulkDecodeOptions, BulkResponse } from '../core/types.bulk'
 import type { Dealer, DealerSearchFilters, DealerSearchResponse } from '../core/types.dealers'
 import type { IncentivesFilters, IncentivesOptions, IncentivesResponse } from '../core/types.incentives'
 import type { ValuationOptions, ValuationsResponse } from '../core/types.valuations'
 
-/** Options as query params; undefined values are left out. */
+/** Options as query params; undefined values are left out, a list becomes one comma-separated value. */
 function toQuery(options?: object): Record<string, string> | undefined {
   if (!options) return undefined
   const entries = Object.entries(options).filter(([, v]) => v !== undefined && v !== null)
@@ -28,8 +33,8 @@ export class AutoDev {
     this.client = new AutoDevClient(options)
   }
 
-  async decode(vin: string): Promise<AutoDevResponse<unknown>> {
-    return this.client.request('decode', { vin })
+  async decode(vin: string, options?: DecodeOptions): Promise<AutoDevResponse<unknown>> {
+    return this.client.request('decode', { vin, query: toQuery(options) })
   }
 
   async photos(vin: string): Promise<AutoDevResponse<unknown>> {
@@ -37,40 +42,42 @@ export class AutoDev {
   }
 
   async listings(filters?: ListingsFilters): Promise<AutoDevResponse<unknown>> {
-    const query = filters ? Object.fromEntries(Object.entries(filters).map(([k, v]) => [k, String(v)])) : undefined
-    return this.client.request('listings', { query })
+    return this.client.request('listings', { query: toQuery(filters) })
   }
 
-  async specs(vin: string): Promise<AutoDevResponse<unknown>> {
-    return this.client.request('specs', { vin })
+  async specs(vin: string, options?: SpecsOptions): Promise<AutoDevResponse<unknown>> {
+    return this.client.request('specs', { vin, query: toQuery(options) })
   }
 
-  /** The 200 build or, when no record builds the VIN, the 207 partial answer; see `isPartialBuild`. */
-  async build(vin: string): Promise<AutoDevResponse<BuildResult>> {
-    return this.client.request<BuildResult>('build', { vin })
+  /**
+   * The 200 build or, when no record builds the VIN, the 207 partial answer; see `isPartialBuild`.
+   * With `array: true`, options and colors are lists.
+   */
+  async build(vin: string, options: BuildOptions & { array: true }): Promise<AutoDevResponse<BuildListsResult>>
+  async build(vin: string, options?: BuildOptions & { array?: false }): Promise<AutoDevResponse<BuildResult>>
+  async build(vin: string, options?: BuildOptions): Promise<AutoDevResponse<BuildResult | BuildListsResult>>
+  async build(vin: string, options?: BuildOptions): Promise<AutoDevResponse<BuildResult | BuildListsResult>> {
+    return this.client.request('build', { vin, query: toQuery(options) })
   }
 
-  async recalls(vin: string): Promise<AutoDevResponse<unknown>> {
-    return this.client.request('recalls', { vin })
+  async recalls(vin: string, options?: RecallsOptions): Promise<AutoDevResponse<unknown>> {
+    return this.client.request('recalls', { vin, query: toQuery(options) })
   }
 
   async payments(vin: string, options?: PaymentOptions): Promise<AutoDevResponse<unknown>> {
-    const query = options ? Object.fromEntries(Object.entries(options).map(([k, v]) => [k, String(v)])) : undefined
-    return this.client.request('payments', { vin, query })
+    return this.client.request('payments', { vin, query: toQuery(options) })
   }
 
   async apr(vin: string, options?: AprOptions): Promise<AutoDevResponse<unknown>> {
-    const query = options ? Object.fromEntries(Object.entries(options).map(([k, v]) => [k, String(v)])) : undefined
-    return this.client.request('apr', { vin, query })
+    return this.client.request('apr', { vin, query: toQuery(options) })
   }
 
   async tco(vin: string, options?: TcoOptions): Promise<AutoDevResponse<unknown>> {
-    const query = options ? Object.fromEntries(Object.entries(options).map(([k, v]) => [k, String(v)])) : undefined
-    return this.client.request('tco', { vin, query })
+    return this.client.request('tco', { vin, query: toQuery(options) })
   }
 
-  async openRecalls(vin: string): Promise<AutoDevResponse<unknown>> {
-    return this.client.request('openRecalls', { vin })
+  async openRecalls(vin: string, options?: OpenRecallsOptions): Promise<AutoDevResponse<unknown>> {
+    return this.client.request('openRecalls', { vin, query: toQuery(options) })
   }
 
   async plate(state: string, number: string): Promise<AutoDevResponse<unknown>> {
@@ -78,8 +85,7 @@ export class AutoDev {
   }
 
   async taxes(vin: string, options?: TaxOptions): Promise<AutoDevResponse<unknown>> {
-    const query = options ? Object.fromEntries(Object.entries(options).map(([k, v]) => [k, String(v)])) : undefined
-    return this.client.request('taxes', { vin, query })
+    return this.client.request('taxes', { vin, query: toQuery(options) })
   }
 
   /** Search dealers. At least one of name, domain, zip, state or make is required. */

@@ -2,9 +2,11 @@ import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import {
   AutoDev,
   isPartialBuild,
+  type BuildListsResult,
   type BuildPartialResponse,
   type BuildResponse,
   type BuildResult,
+  type PartialBuild,
 } from '../../src/index'
 
 describe('build() result types', () => {
@@ -15,7 +17,7 @@ describe('build() result types', () => {
       | { field: 'interiorColor' | 'exteriorColor' | 'options'; reason: 'no_vin_record' | 'not_yet_available' }[]
       | undefined
     >()
-    expectTypeOf<BuildPartialResponse['build']>().toEqualTypeOf<null>()
+    expectTypeOf<BuildPartialResponse['build']>().toEqualTypeOf<PartialBuild | null>()
   })
 
   it('isPartialBuild narrows a 207 so callers never read a null build', async () => {
@@ -49,5 +51,35 @@ describe('build() result types', () => {
       expectTypeOf(data.build.vin).toBeString()
     }
     fetchSpy.mockRestore()
+  })
+
+  it('tells a 207 that carries a build of what is certain from a 200', () => {
+    // WP1AA2A58JLB02099 as the API answered it on 2026-12-16, catalog shortened
+    const partial: BuildPartialResponse = {
+      vehicle: { vin: 'WP1AA2A58JLB02099', year: 2018, make: 'Porsche', model: 'Macan', body: 'Suv 4D' },
+      build: {
+        vin: 'WP1AA2A58JLB02099',
+        year: 2018,
+        make: 'Porsche',
+        model: 'Macan',
+        drivetrain: 'All wheel drive',
+      },
+      missing: [{ field: 'trim', reason: 'no_vin_record' }],
+      catalog: null,
+      reason: 'no_build_record',
+      retryable: false,
+    }
+    const full = { build: { vin: '1HGCM82633A004352' } } as BuildResponse
+
+    expect(isPartialBuild(partial)).toBe(true)
+    expect(isPartialBuild(full)).toBe(false)
+  })
+
+  it('types options and colors as lists when array is on', () => {
+    const sdk = new AutoDev({ apiKey: 'ad_sk_test123' })
+    const lists = () => sdk.build('1HGCM82633A004352', { array: true })
+    expectTypeOf(lists).returns.resolves.toHaveProperty('data').toEqualTypeOf<BuildListsResult>()
+    const maps = () => sdk.build('1HGCM82633A004352', { includeStandard: true })
+    expectTypeOf(maps).returns.resolves.toHaveProperty('data').toEqualTypeOf<BuildResult>()
   })
 })
