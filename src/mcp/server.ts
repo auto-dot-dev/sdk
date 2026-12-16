@@ -31,11 +31,8 @@ const API_TOOLS: McpToolDef[] = [
   }},
   { endpoint: 'apr', params: {
     vin: z.string().describe('Vehicle Identification Number'),
-    year: z.string().describe('Model year of the vehicle'),
-    make: z.string().describe('Vehicle manufacturer'),
-    model: z.string().describe('Vehicle model name'),
-    zip: z.string().describe('5-digit ZIP code'),
-    creditScore: z.string().describe('Credit score for rate calculation'),
+    zip: z.string().optional().describe('5-digit ZIP code (default: the ZIP code on the account, else 90210)'),
+    creditScore: z.string().optional().describe('Credit score for rate calculation (default: 720)'),
     vehicleAge: z.string().optional().describe('Age of the vehicle in years'),
     vehicleMileage: z.string().optional().describe('Current vehicle mileage'),
   }},

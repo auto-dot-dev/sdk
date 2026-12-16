@@ -60,12 +60,10 @@ describe('Explore Command', () => {
     expect(downPayment.required).toBe(false)
   })
 
-  it('apr params include required year, make, model, zip, creditScore', () => {
-    const detail = getEndpointDetail('apr')!
-    for (const name of ['year', 'make', 'model', 'zip', 'creditScore']) {
-      const param = detail.parameters.find((p) => p.name === name)!
-      expect(param.required).toBe(true)
-    }
+  it('apr requires only a VIN and has no year, make or model', () => {
+    const { parameters } = getEndpointDetail('apr')!
+    expect(parameters.filter((p) => p.required).map((p) => p.name)).toEqual(['vin'])
+    expect(parameters.map((p) => p.name)).toEqual(['vin', 'zip', 'creditScore', 'vehicleAge', 'vehicleMileage'])
   })
 
   it('plate params use plate not number', () => {

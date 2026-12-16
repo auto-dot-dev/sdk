@@ -82,14 +82,16 @@ describe('MCP Server', () => {
     expect(payments.inputSchema.required).toContain('zip')
   })
 
-  it('auto_apr tool has year, make, model, zip, creditScore as required', () => {
+  it('auto_apr tool requires only a VIN and has no year, make or model', () => {
     const apr = TOOL_DEFINITIONS.find((t) => t.name === 'auto_apr')!
-    expect(apr.inputSchema.required).toContain('vin')
-    expect(apr.inputSchema.required).toContain('year')
-    expect(apr.inputSchema.required).toContain('make')
-    expect(apr.inputSchema.required).toContain('model')
-    expect(apr.inputSchema.required).toContain('zip')
-    expect(apr.inputSchema.required).toContain('creditScore')
+    expect(apr.inputSchema.required).toEqual(['vin'])
+    expect(Object.keys(apr.inputSchema.properties)).toEqual([
+      'vin',
+      'zip',
+      'creditScore',
+      'vehicleAge',
+      'vehicleMileage',
+    ])
   })
 
   it('auto_plate tool requires state and plate (not number)', () => {

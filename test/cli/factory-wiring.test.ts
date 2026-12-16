@@ -42,6 +42,24 @@ describe('CLI makeCommand wiring', () => {
     errSpy.mockRestore()
   })
 
+  it('leaves raw unset without --raw, so the saved config decides', async () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await makeCommand({ name: 'decode', description: 'Decode VIN' }).parseAsync(['node', 'decode', '1HGCM82633A004352'])
+    await makeCommand({ name: 'decode', description: 'Decode VIN' }).parseAsync([
+      'node',
+      'decode',
+      '1HGCM82633A004352',
+      '--raw',
+    ])
+
+    expect(ctorCalls.map((opts) => opts.raw)).toEqual([undefined, true])
+
+    logSpy.mockRestore()
+    errSpy.mockRestore()
+  })
+
   it('formats unexpected errors instead of rethrowing a raw stack trace', async () => {
     requestImpl = async () => {
       throw new Error('boom from below')
