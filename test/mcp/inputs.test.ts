@@ -30,6 +30,10 @@ describe('local MCP inputs', () => {
     )
   })
 
+  it('auto_listings looks up one VIN', async () => {
+    expect(await sent('auto_listings', { vin: VIN })).toBe(`/listings/${VIN}`)
+  })
+
   it('sends state as a filter where the path has no state', async () => {
     expect(await sent('auto_listings', { state: 'CA' })).toBe('/listings?retailListing.state=CA')
     expect(await sent('auto_dealers', { state: 'TX' })).toBe('/dealers?state=TX')

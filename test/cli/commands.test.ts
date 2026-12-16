@@ -68,4 +68,9 @@ describe('CLI API Commands', () => {
     const openRecalls = commands.find((c) => c.name() === 'open-recalls')
     expect(openRecalls).toBeDefined()
   })
+
+  it('shows each endpoint description as the help line', () => {
+    const listings = buildApiCommands().find((c) => c.name() === 'listings')!
+    expect(listings.description()).toMatch(/^Search vehicle listings with filters/)
+  })
 })
