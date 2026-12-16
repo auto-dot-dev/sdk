@@ -87,7 +87,7 @@ Both expose the same tools. Remote authenticates via OAuth (one click). Stdio us
 npx @auto.dev/sdk mcp install
 ```
 
-Auto-configures Claude Code, Claude Desktop, and Cursor with the stdio MCP server.
+Auto-configures Claude Code, Claude Desktop, Cursor, Windsurf, VS Code Copilot, Cline and Zed with the stdio MCP server.
 
 ### Quickstart by Client
 

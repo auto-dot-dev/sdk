@@ -77,7 +77,8 @@ export function makeCommand(def: CommandDef): Command {
       const client = new AutoDevClient({
         apiKey: () => resolveAuth({ apiKey: options.apiKey, clientType: 'cli' }),
         baseUrl: process.env.AUTODEV_BASE_URL,
-        raw: !!options.raw,
+        // false would override a saved `raw: true`; undefined lets the config decide
+        raw: options.raw ? true : undefined,
         clientType: 'cli',
       })
 
