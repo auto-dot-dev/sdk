@@ -10,4 +10,4 @@ SDK, MCP server and CLI over the auto.dev API. One client (`src/core/client.ts`)
 ## Checks and release
 
 - `pnpm format:check && pnpm typecheck && pnpm test` is CI. `pnpm test` also typechecks `test/**/*.test.ts`, so `expectTypeOf` assertions count.
-- `pnpm release` bumps, tags, pushes and publishes. It runs `prepublishOnly` (docs + build) by itself. Needs `npm login` as a package owner.
+- `pnpm release` bumps, tags, pushes and publishes. It bundles the docs from `main` of the docs repo: the `version` script rebuilds `src/docs/data.ts` into the version commit, and `prepublishOnly` (docs + build) runs by itself. Needs `npm login` as a package owner.
