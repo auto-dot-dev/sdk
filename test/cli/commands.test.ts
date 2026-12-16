@@ -50,6 +50,13 @@ describe('CLI API Commands', () => {
     )
   })
 
+  it('apr command still accepts --year, --make and --model, marked as ignored', () => {
+    const apr = buildApiCommands().find((c) => c.name() === 'apr')!
+    for (const flag of ['--year', '--make', '--model']) {
+      expect(apr.options.find((o) => o.long === flag)?.description).toContain('Ignored')
+    }
+  })
+
   it('bulk-decode command takes a list of VINs', () => {
     const bulk = buildApiCommands().find((c) => c.name() === 'bulk-decode')!
     expect(bulk.registeredArguments[0]?.variadic).toBe(true)

@@ -27,15 +27,16 @@ const commands: CommandDef[] = [
 
   { name: 'apr', description: 'Get interest rates by VIN and credit profile',
     extraOptions: [
-      { flags: '--year <year>',             description: 'Model year' },
-      { flags: '--make <make>',             description: 'Vehicle manufacturer' },
-      { flags: '--model <model>',           description: 'Vehicle model' },
+      // The API takes these three from the VIN; the flags stay so that old scripts still run
+      { flags: '--year <year>',             description: 'Ignored: taken from the VIN' },
+      { flags: '--make <make>',             description: 'Ignored: taken from the VIN' },
+      { flags: '--model <model>',           description: 'Ignored: taken from the VIN' },
       { flags: '--zip <zip>',               description: 'ZIP code' },
       { flags: '--credit-score <score>',    description: 'Credit score' },
       { flags: '--vehicle-age <years>',     description: 'Age of vehicle in years' },
       { flags: '--vehicle-mileage <miles>', description: 'Current vehicle mileage' },
     ],
-    queryParams: { year: 'year', make: 'make', model: 'model', zip: 'zip', creditScore: 'creditScore', vehicleAge: 'vehicleAge', vehicleMileage: 'vehicleMileage' },
+    queryParams: { zip: 'zip', creditScore: 'creditScore', vehicleAge: 'vehicleAge', vehicleMileage: 'vehicleMileage' },
   },
 
   { name: 'tco', description: 'Calculate total cost of ownership by VIN',
