@@ -31,6 +31,8 @@ export interface EndpointDefinition {
   vinRequired: boolean
   /** Query params the API turns on by their presence, whatever the value: sent only when on. */
   presenceParams?: string[]
+  /** The answer's own key: kept even when it is the only one left once the metadata is stripped. */
+  envelope?: string
 }
 
 export const ENDPOINTS: Record<EndpointName, EndpointDefinition> = {
@@ -76,6 +78,7 @@ export const ENDPOINTS: Record<EndpointName, EndpointDefinition> = {
       'Get OEM build and trim data by VIN. When no record builds the VIN, a 207 answers with vehicle, catalog (what the style ships with), reason, and build holding only what is certain for the VIN, or null. Either may list missing[] fields.',
     vinRequired: true,
     presenceParams: ['array'],
+    envelope: 'build',
   },
   recalls: {
     name: 'recalls',

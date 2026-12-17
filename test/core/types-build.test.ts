@@ -14,9 +14,14 @@ describe('build() result types', () => {
     const sdk = new AutoDev({ apiKey: 'ad_sk_test123' })
     expectTypeOf(sdk.build('1HGCM82633A004352')).resolves.toHaveProperty('data').toEqualTypeOf<BuildResult>()
     expectTypeOf<BuildResponse['missing']>().toEqualTypeOf<
-      | { field: 'interiorColor' | 'exteriorColor' | 'options'; reason: 'no_vin_record' | 'not_yet_available' }[]
+      | {
+          field: 'interiorColor' | 'exteriorColor' | 'options'
+          reason: 'no_vin_record' | 'not_yet_available' | 'source_unavailable'
+        }[]
       | undefined
     >()
+    expectTypeOf<BuildPartialResponse['vehicle']['year']>().toEqualTypeOf<number | undefined>()
+    expectTypeOf<{ name: string }>().toExtend<NonNullable<BuildPartialResponse['catalog']>['styles'][number]>()
     expectTypeOf<BuildPartialResponse['build']>().toEqualTypeOf<PartialBuild | null>()
   })
 
@@ -73,6 +78,19 @@ describe('build() result types', () => {
 
     expect(isPartialBuild(partial)).toBe(true)
     expect(isPartialBuild(full)).toBe(false)
+  })
+
+  it('keeps a 200 under `build`, with or without `missing`', async () => {
+    const build = { vin: '1HGCM82633A004352', year: 2003, make: 'Honda', model: 'Accord' }
+    const missing = [{ field: 'options', reason: 'source_unavailable' }]
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const sdk = new AutoDev({ apiKey: 'ad_sk_test123' })
+    for (const body of [{ build }, { build, missing }]) {
+      fetchSpy.mockResolvedValueOnce(new Response(JSON.stringify({ api: {}, links: {}, ...body }), { status: 200 }))
+      const { data } = await sdk.build(build.vin)
+      expect(data).toEqual(body)
+    }
+    fetchSpy.mockRestore()
   })
 
   it('types options and colors as lists when array is on', () => {

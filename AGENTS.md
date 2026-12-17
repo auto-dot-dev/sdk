@@ -5,7 +5,7 @@ SDK, MCP server and CLI over the auto.dev API. One client (`src/core/client.ts`)
 ## Types
 
 - `src/core/types.generated.ts` is written by `pnpm generate` from `https://api.auto.dev/openapi`. Never edit it; change the converter in `scripts/openapi-to-ts.ts`.
-- `src/core/types.build.ts` is by hand: the public names and shapes of `/build`'s 200 and 207. The build fields come from the generated types; the 207's vehicle and catalog do not.
+- `src/core/types.build.ts` is by hand: the public names and shapes of `/build`'s 200 and 207. The fields come from the generated types.
 - The option types taken from the generated ones are in `src/core/types.ts`. When the spec narrows or renames one, keep accepting the old form there.
 
 ## Checks and release

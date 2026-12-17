@@ -57,8 +57,8 @@ export const ENDPOINT_INPUTS: Record<EndpointName, EndpointInput[]> = {
   ],
   payments: [
     vin,
-    query('price', 'number', 'Vehicle sales price', { required: true }),
-    query('zip', 'string', '5-digit ZIP code for tax/fee calculations', { required: true }),
+    query('price', 'number', 'Vehicle sales price (default: the vehicle\'s estimated used retail value, else 25000)'),
+    query('zip', 'string', '5-digit ZIP code for tax, fee and rate calculations (default: the ZIP code on the account, else 94020)'),
     query('downPayment', 'number', 'Down payment amount'),
     query('loanTerm', 'number', 'Loan term in months (default 72). Rates are quoted for 36, 48, 60, 72 and 84; for another term give interestRate'),
     query('interestRate', 'number', 'Annual interest rate in percent, e.g. 5.99, instead of the quoted rate'),

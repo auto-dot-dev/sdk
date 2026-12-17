@@ -198,7 +198,7 @@ npm install @auto.dev/sdk
 ```
 
 ```typescript
-import { AutoDev } from '@auto.dev/sdk'
+import { AutoDev, isPartialBuild } from '@auto.dev/sdk'
 
 const auto = new AutoDev({ apiKey: process.env.AUTODEV_API_KEY })
 // API metadata is stripped by default. Pass raw: true to get full responses:
@@ -227,6 +227,10 @@ const tco = await auto.tco('1HGCM82633A004352', { zip: '90210' })
 
 // Plate to VIN
 const plate = await auto.plate('CA', 'ABC1234')
+
+// OEM build: the record is always under `build`
+const { data: oem } = await auto.build('1HGCM82633A004352')
+if (!isPartialBuild(oem)) console.log(oem.build.trim, oem.build.options)
 
 // Valuations: retail, privateParty, tradeIn and wholesale
 const { data: values } = await auto.valuations('1FMCU0G60LUA05025', { mileage: 85000, condition: 'Average' })

@@ -1,7 +1,6 @@
 /**
  * GET /build/{vin}: the 200 and the 207 under the names the SDK exports. The fields come from the generated types; by
- * hand are `missing[]`, the 207's envelope and catalog, and the two shapes `array` chooses between
- * (auto-dot-dev/sdk#14).
+ * hand are the names, the two shapes `array` chooses between, and what older callers still read (auto-dot-dev/sdk#14).
  */
 
 import type {
@@ -12,6 +11,7 @@ import type {
 } from './types.generated'
 
 type SpecBuild = OemBuildDataResponse['build']
+type SpecCatalog = NonNullable<OemBuildPartialResponse['catalog']>
 type SpecPartialBuild = NonNullable<OemBuildPartialResponse['build']>
 
 /** The fields `array` turns from maps into lists. */
@@ -52,15 +52,15 @@ export interface BuildResponse<B = Build> {
   missing?: MissingField[]
 }
 
-/** A build field no source held for this VIN; a base vehicle's options are never one. */
-export interface MissingField {
-  field: 'interiorColor' | 'exteriorColor' | 'options'
-  /** `not_yet_available` when the model year is ahead of the catalog; else no source held it for this VIN. */
-  reason: 'no_vin_record' | 'not_yet_available'
-}
+/**
+ * A build field no source held for this VIN; a base vehicle's options are never one. Worth asking about again:
+ * `not_yet_available` (the model year is ahead of the catalog) and `source_unavailable` (`options` only: the
+ * manufacturer's record did not answer this time).
+ */
+export type MissingField = NonNullable<OemBuildDataResponse['missing']>[number]
 
 /** Why a 207 has no build (an invalid VIN is a 404, never a 207). Only `not_yet_available` is worth asking about again. */
-export type BuildMissReason = 'no_build_record' | 'not_yet_available' | 'market_not_covered' | 'class_not_covered'
+export type BuildMissReason = OemBuildPartialResponse['reason']
 
 /**
  * The 207 Multi-Status partial answer: a car we can name but no record builds. Not an error, not billed.
@@ -78,45 +78,23 @@ export interface BuildPartialResponse<B = PartialBuild> {
   retryable: boolean
 }
 
-/** What a decoder said about the VIN on a 207. `msrp` only when the catalog lists one style. */
-export interface BuildVehicle {
-  vin: string
-  year: number
-  make: string
-  model: string
-  trim?: string
-  body?: string
-  msrp?: number
-}
+/** What a decoder said about the VIN on a 207. `year` only where it is known, `msrp` only when the catalog lists one style. */
+export type BuildVehicle = OemBuildPartialResponse['vehicle']
 
 /** The style-level catalog on a 207: not VIN-specific, never a fabricated build. */
-export interface BuildCatalog {
-  vinSpecific: false
+export interface BuildCatalog extends Omit<SpecCatalog, 'styles'> {
   styles: BuildCatalogStyle[]
-  standardEquipment: string[]
-  availableOptions: BuildCatalogOption[]
-  exteriorColors: BuildCatalogColor[]
-  interiorColors: BuildCatalogColor[]
 }
 
-export interface BuildCatalogStyle {
-  styleId: string
-  name: string
-  trim?: string
-  confidence?: number
-  msrp?: number
+export type BuildCatalogStyle = SpecCatalog['styles'][number] & {
+  /** @deprecated The API does not send it. */
+  styleId?: string
 }
 
 /** `code` is null when the option name has no manufacturer code in the dictionary. */
-export interface BuildCatalogOption {
-  code: string | null
-  name: string
-}
+export type BuildCatalogOption = SpecCatalog['availableOptions'][number]
 
-export interface BuildCatalogColor {
-  name: string
-  colorCode?: string
-}
+export type BuildCatalogColor = SpecCatalog['exteriorColors'][number]
 
 /** What `build(vin)` resolves with: the 200 or the 207. */
 export type BuildResult = BuildResponse | BuildPartialResponse

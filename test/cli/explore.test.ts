@@ -50,14 +50,9 @@ describe('Explore Command', () => {
     expect(makeParam.apiParam).toBe('vehicle.make')
   })
 
-  it('payments params include price and zip as required', () => {
-    const detail = getEndpointDetail('payments')!
-    const price = detail.parameters.find((p) => p.name === 'price')!
-    expect(price.required).toBe(true)
-    const zip = detail.parameters.find((p) => p.name === 'zip')!
-    expect(zip.required).toBe(true)
-    const downPayment = detail.parameters.find((p) => p.name === 'downPayment')!
-    expect(downPayment.required).toBe(false)
+  it('payments requires only a VIN', () => {
+    const { parameters } = getEndpointDetail('payments')!
+    expect(parameters.filter((p) => p.required).map((p) => p.name)).toEqual(['vin'])
   })
 
   it('apr requires only a VIN and has no year, make or model', () => {

@@ -75,11 +75,11 @@ describe('MCP Server', () => {
     expect(listings.inputSchema.properties.make.description).toContain('vehicle.make')
   })
 
-  it('auto_payments tool has price and zip as required', () => {
+  it('auto_payments tool requires only a VIN, and says what price and zip default to', () => {
     const payments = TOOL_DEFINITIONS.find((t) => t.name === 'auto_payments')!
-    expect(payments.inputSchema.required).toContain('vin')
-    expect(payments.inputSchema.required).toContain('price')
-    expect(payments.inputSchema.required).toContain('zip')
+    expect(payments.inputSchema.required).toEqual(['vin'])
+    expect(payments.inputSchema.properties.price!.description).toMatch(/default.*25000/)
+    expect(payments.inputSchema.properties.zip!.description).toMatch(/default.*94020/)
   })
 
   it('auto_apr tool requires only a VIN and has no year, make or model', () => {

@@ -101,7 +101,7 @@ export class AutoDevClient {
       consumer: this.raw,
       config: config.raw,
     })
-    const data = isRaw ? rawData : (stripMetadata(rawData as Record<string, unknown>) as T)
+    const data = isRaw ? rawData : (stripMetadata(rawData as Record<string, unknown>, definition.envelope) as T)
 
     return {
       data,
