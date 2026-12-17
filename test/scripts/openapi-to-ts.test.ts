@@ -129,4 +129,74 @@ describe('renderSpec', () => {
       '/**\n * One row.\n *\n * Keys are column names.\n */\nexport type Row = Record<string, string | number | never>',
     )
   })
+
+  it('resolves a $ref query parameter from components.parameters', () => {
+    const out = renderSpec({
+      paths: { '/specs/{vin}': { get: { parameters: [{ $ref: '#/components/parameters/Ambiguity' }] } } },
+      components: {
+        parameters: {
+          Ambiguity: { name: 'ambiguity', in: 'query', description: 'Guess', schema: { type: 'boolean' } },
+        },
+      },
+    })
+
+    expect(out).toContain('export interface SpecsVinParams {\n  /** Guess */\n  ambiguity?: boolean\n}')
+  })
+
+  it('takes a comma-list query parameter as one string or a list, and a true/false one as a boolean too', () => {
+    const out = renderSpec(
+      spec(
+        {},
+        {
+          '/listings': {
+            get: {
+              parameters: [
+                { name: 'make', in: 'query', schema: { type: 'array', items: { type: 'string' } } },
+                { name: 'includes', in: 'query', schema: { type: 'array', items: { enum: ['total', 'facets'] } } },
+                { name: 'recalls', in: 'query', schema: { type: 'string', enum: ['true', 'false'] } },
+              ],
+            },
+          },
+        },
+      ),
+    )
+
+    expect(out).toContain(
+      "  make?: string | string[]\n  includes?: string | ('total' | 'facets')[]\n  recalls?: boolean | 'true' | 'false'\n",
+    )
+  })
+
+  it('joins allOf arms, null added where the schema is nullable', () => {
+    const out = renderSpec(
+      spec({
+        Row: {
+          type: 'object',
+          properties: {
+            prices: { allOf: [{ $ref: '#/components/schemas/Prices' }], nullable: true },
+            item: {
+              allOf: [{ $ref: '#/components/schemas/Head' }, { anyOf: [{ type: 'string' }, { type: 'number' }] }],
+            },
+          },
+        },
+      }),
+    )
+
+    expect(out).toContain('  prices?: Prices | null\n  item?: Head & (string | number)\n')
+  })
+
+  it('adds null to a nullable schema', () => {
+    const out = renderSpec(
+      spec({
+        Row: {
+          type: 'object',
+          properties: {
+            code: { type: 'string', nullable: true },
+            tags: { type: 'array', items: { type: 'string', nullable: true } },
+          },
+        },
+      }),
+    )
+
+    expect(out).toContain('  code?: string | null\n  tags?: (string | null)[]\n')
+  })
 })

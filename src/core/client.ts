@@ -64,7 +64,7 @@ export class AutoDevClient {
       throw new AutoDevError(400, 'INVALID_REQUEST', `Unknown endpoint: ${endpoint}`)
     }
 
-    const url = this.buildUrl(definition.path, params)
+    const url = this.buildUrl(definition, params)
     const apiKey = await this.resolveApiKey()
     const hasBody = params?.body !== undefined
     const headers = {
@@ -101,7 +101,7 @@ export class AutoDevClient {
       consumer: this.raw,
       config: config.raw,
     })
-    const data = isRaw ? rawData : (stripMetadata(rawData as Record<string, unknown>) as T)
+    const data = isRaw ? rawData : (stripMetadata(rawData as Record<string, unknown>, definition.envelope) as T)
 
     return {
       data,
@@ -112,8 +112,8 @@ export class AutoDevClient {
     }
   }
 
-  private buildUrl(pathTemplate: string, params?: RequestParams): string {
-    let path = pathTemplate
+  private buildUrl(definition: EndpointDefinition, params?: RequestParams): string {
+    let path = definition.path
 
     if (params?.vin) {
       if (path.includes('{vin}')) {
@@ -138,7 +138,8 @@ export class AutoDevClient {
 
     if (params?.query) {
       for (const [key, value] of Object.entries(params.query)) {
-        if (value !== undefined) {
+        const off = value === 'false' && definition.presenceParams?.includes(key)
+        if (value !== undefined && !off) {
           url.searchParams.set(key, value)
         }
       }

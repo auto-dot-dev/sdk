@@ -13,11 +13,12 @@ export function resolveRaw(options?: RawOptions): boolean {
   return false
 }
 
-export function stripMetadata(response: Record<string, unknown>): unknown {
+/** Drops the metadata keys. One key left is unwrapped to its value, unless it is `envelope`. */
+export function stripMetadata(response: Record<string, unknown>, envelope?: string): unknown {
   const stripped = Object.fromEntries(
     Object.entries(response).filter(([key]) => !(METADATA_KEYS as readonly string[]).includes(key)),
   )
   const keys = Object.keys(stripped)
-  if (keys.length === 1) return stripped[keys[0]!]
+  if (keys.length === 1 && keys[0] !== envelope) return stripped[keys[0]!]
   return stripped
 }

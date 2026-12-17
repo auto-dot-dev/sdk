@@ -6,8 +6,8 @@
  *
  * Run: pnpm generate [url-or-path]
  *
- * Note: endpoints.ts and client.ts are hand-maintained. The spec documents one 200 per route, so
- * /build's 207 and `missing[]` live by hand in src/core/types.build.ts (auto-dot-dev/sdk#14).
+ * Note: endpoints.ts, inputs.ts and client.ts are hand-maintained. So is src/core/types.build.ts, which keeps the
+ * public names and shapes of /build's 200 and 207 (auto-dot-dev/sdk#14).
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -42,7 +42,7 @@ async function main() {
   const schemaCount = Object.keys(spec.components?.schemas ?? {}).length
   const paramCount = Object.values(spec.paths)
     .flatMap((methods) => Object.values(methods))
-    .filter((op) => op.parameters?.some((p) => p.in === 'query')).length
+    .filter((op) => op.parameters?.some((p) => '$ref' in p || p.in === 'query')).length
   console.log(`Generated ${OUTPUT_PATH}`)
   console.log(
     `Found ${schemaCount} response schemas, ${paramCount} param interfaces, and ${Object.keys(spec.paths).length} paths`,
