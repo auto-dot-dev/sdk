@@ -223,10 +223,10 @@ const payments = await auto.payments('1HGCM82633A004352', {
 })
 
 // Total cost of ownership
-const tco = await auto.tco('1HGCM82633A004352', { zip: '90210' })
+const tco = await auto.tco('1FTFW3LDXRFB40317', { zip: '90210' })
 
 // Plate to VIN
-const plate = await auto.plate('CA', 'ABC1234')
+const plate = await auto.plate('CA', '7ABC123')
 
 // OEM build: the record is always under `build`
 const { data: oem } = await auto.build('1HGCM82633A004352')
@@ -241,7 +241,7 @@ const { data: dealer } = await auto.dealer(found.data[0].id)
 const cars = await auto.listings({ dealerId: dealer.id })
 
 // Incentives: by VIN, or by make and model
-const offers = await auto.incentives('3C4NJDCN8RT152187', { zip: '90210' })
+const offers = await auto.incentives('1FTEW1K51TKE77158', { zip: '90210' })
 const rav4 = await auto.incentives({ make: 'Toyota', model: 'RAV4' })
 
 // Bulk VIN decode: one POST, one item per VIN with its own statusCode
