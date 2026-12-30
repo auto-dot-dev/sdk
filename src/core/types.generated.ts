@@ -1113,8 +1113,8 @@ export interface UnauthorizedResponse {
   /** HTTP status code */
   status: 401
   error: {
-    /** `API_KEY_REQUIRED`: no API key was sent. `API_KEY_NOT_RECOGNISED`: the key sent is not known (it may have been regenerated or revoked). */
-    code: 'API_KEY_REQUIRED' | 'API_KEY_NOT_RECOGNISED'
+    /** `API_KEY_REQUIRED`: no API key was sent. `API_KEY_NOT_RECOGNIZED`: the key sent is not known (it may have been regenerated or revoked). */
+    code: 'API_KEY_REQUIRED' | 'API_KEY_NOT_RECOGNIZED'
     /** What to do */
     message: string
   }
